@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIA - Armandt Erasmus</title>
+    <meta name="description" content="MIA is actuarial modelling software for life and short-term insurance. Models are written in a formula language, run on a compiled C# engine and reported with full provenance." />
+    <link rel="icon" type="image/png" href="images/favicon.png" />
+    <meta name="google" content="notranslate" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --text: #d9d9d9;
+            --text-strong: #ffffff;
+            --muted: #b3b3b3;
+            --outline: #595959;
+            --chip-bg: rgba(82, 82, 91, 0.4);
+            --card-bg: rgba(255, 255, 255, 0.015);
+            --grad-a: #161618;
+            --grad-b: #111113;
+            --grad-c: #0a0a0a;
+            --grain: 0.2;
+            --sel-bg: #d9d9d9;
+            --sel-fg: #0a0a0a;
+
+            --accent: #3d6a9e;
+            --accent-soft: #7fa6d1;
+
+            --display: "Bebas Neue", "Arial Narrow", sans-serif;
+            --body: "Inter", system-ui, -apple-system, sans-serif;
+
+            --heading-size: clamp(2.5rem, 8vw, 4.5rem);
+        }
+
+        :root[data-theme="light"] {
+            --bg: #f0efe9; --text: #1b1b19; --text-strong: #000000; --muted: #5c5c56;
+            --outline: #cbcbc3; --chip-bg: rgba(0, 0, 0, 0.06); --card-bg: rgba(0, 0, 0, 0.025);
+            --grad-a: #e6e5df; --grad-b: #ecebe6; --grad-c: #f0efe9; --grain: 0.05;
+            --sel-bg: #1b1b19; --sel-fg: #f0efe9;
+            --accent: #2f5b8c; --accent-soft: #2f5b8c;
+        }
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) {
+                --bg: #f0efe9; --text: #1b1b19; --text-strong: #000000; --muted: #5c5c56;
+                --outline: #cbcbc3; --chip-bg: rgba(0, 0, 0, 0.06); --card-bg: rgba(0, 0, 0, 0.025);
+                --grad-a: #e6e5df; --grad-b: #ecebe6; --grad-c: #f0efe9; --grain: 0.05;
+                --sel-bg: #1b1b19; --sel-fg: #f0efe9;
+                --accent: #2f5b8c; --accent-soft: #2f5b8c;
+            }
+        }
+
+        .theme-toggle {
+            position: fixed; top: 1.25rem; right: 1.25rem; z-index: 60;
+            width: 34px; height: 34px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--outline); border-radius: 8px;
+            background: color-mix(in srgb, var(--bg) 65%, transparent);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+            color: var(--muted); cursor: pointer;
+            transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        .theme-toggle:hover { color: var(--text); border-color: var(--text); }
+        .theme-toggle svg { width: 16px; height: 16px; }
+        .theme-toggle .icon-sun { display: none; }
+        :root[data-theme="light"] .theme-toggle .icon-sun { display: block; }
+        :root[data-theme="light"] .theme-toggle .icon-moon { display: none; }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
+        html::-webkit-scrollbar { width: 0; height: 0; display: none; }
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            background-image: linear-gradient(180deg, var(--grad-a) 0%, var(--grad-b) 30%, var(--grad-c) 1300px);
+            background-repeat: no-repeat;
+            color: var(--text);
+            font-family: var(--body);
+            font-weight: 400;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            font-size: clamp(0.875rem, 0.05vw + 0.86rem, 0.95rem);
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: var(--grain);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='4.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        ::selection { background: var(--sel-bg); color: var(--sel-fg); }
+        a { color: inherit; text-decoration: none; }
+
+        .wrap { max-width: 56rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+        .back {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            border: 1px solid var(--outline); border-radius: 4px;
+            padding: 0.28rem 0.7rem;
+            font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        .back:hover { color: var(--text); border-color: var(--text); background: var(--chip-bg); }
+        .back svg { width: 13px; height: 13px; transition: transform 0.2s ease; }
+        .back:hover svg { transform: translateX(-2px); }
+
+        .head { position: relative; margin: 2.5rem 0 1.25rem; }
+        .head .bracket, .block .bracket {
+            position: absolute; right: 0; top: 0.3rem;
+            width: 1.25rem; height: 1.25rem;
+            border-top: 1px solid var(--outline); border-right: 1px solid var(--outline);
+        }
+        .head h1 {
+            font-family: var(--display); font-weight: 400; text-transform: uppercase;
+            font-size: var(--heading-size); line-height: 1; letter-spacing: 0.04em;
+            margin: 0 0 0.9rem;
+        }
+        .lede { color: var(--muted); font-weight: 300; margin: 0; max-width: 60ch; font-size: 1.02rem; }
+
+        .meta-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+        .meta-row .tag {
+            background: var(--chip-bg); border: 1px solid var(--outline); border-radius: 4px;
+            padding: 0.2rem 0.65rem; font-size: 0.78rem; font-weight: 300; letter-spacing: 0.03em;
+        }
+
+        /* framed media */
+        .frame-card {
+            margin: 2rem 0 0;
+            background: var(--card-bg); border: 1px solid var(--outline); border-radius: 6px;
+            overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+        }
+        .frame-bar {
+            display: flex; align-items: center; gap: 0.6rem;
+            padding: 0.7rem 1rem; border-bottom: 1px solid var(--outline);
+            font-size: 0.74rem; color: var(--muted); letter-spacing: 0.02em;
+        }
+        .frame-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+        .frame-bar .spacer { flex: 1; }
+        .frame-card video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #c9d6e4; }
+
+        /* generic section */
+        section.block { position: relative; margin-top: 3rem; }
+        .block h2 {
+            font-family: var(--display); font-weight: 400; text-transform: uppercase;
+            font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1; letter-spacing: 0.04em;
+            margin: 0 0 1.1rem;
+        }
+        .prose { font-weight: 300; max-width: 66ch; }
+        .prose p { margin: 0 0 0.9rem; }
+        .prose p:last-child { margin-bottom: 0; }
+        .prose strong { font-weight: 600; color: var(--text-strong); }
+
+        /* metric strip */
+        .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 1.75rem; }
+        .metric { border: 1px solid var(--outline); border-radius: 4px; background: var(--card-bg); padding: 0.9rem 1rem; }
+        .metric .n { font-family: var(--display); font-size: 1.9rem; line-height: 1; letter-spacing: 0.02em; color: var(--text-strong); }
+        .metric .l { font-size: 0.72rem; color: var(--muted); margin-top: 0.35rem; font-weight: 300; }
+        @media (max-width: 620px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+
+        /* method grid */
+        .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; margin-top: 0.5rem; }
+        @media (max-width: 620px) { .features { grid-template-columns: 1fr; } }
+        .feature {
+            border: 1px solid var(--outline); border-radius: 4px; background: var(--card-bg);
+            padding: 1.1rem 1.15rem; transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .feature:hover { transform: translateY(-3px); border-color: var(--text); }
+        .feature .ic {
+            width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center;
+            border: 1px solid var(--outline); color: var(--text-strong); margin-bottom: 0.7rem;
+        }
+        .feature .ic svg { width: 17px; height: 17px; }
+        .feature h3 { margin: 0 0 0.3rem; font-size: 0.95rem; font-weight: 600; color: var(--text-strong); }
+        .feature p { margin: 0; font-weight: 300; color: var(--muted); font-size: 0.86rem; }
+
+        /* screenshots */
+        .shots { display: grid; gap: 1.5rem; margin-top: 0.5rem; }
+        .shot { margin: 0; }
+        .shot a {
+            display: block; border: 1px solid var(--outline); border-radius: 6px; overflow: hidden;
+            box-shadow: 0 18px 44px rgba(0,0,0,0.22); background: #fff;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .shot a:hover { border-color: var(--text); transform: translateY(-2px); }
+        .shot img { display: block; width: 100%; height: auto; }
+        .shot figcaption { margin-top: 0.6rem; font-size: 0.82rem; font-weight: 300; color: var(--muted); }
+        .shot figcaption strong { font-weight: 600; color: var(--text-strong); }
+
+        /* under the hood */
+        .bullets { margin: 0; padding-left: 1.1rem; font-weight: 300; max-width: 68ch; }
+        .bullets li { margin-bottom: 0.6rem; }
+        .bullets li:last-child { margin-bottom: 0; }
+        .bullets li::marker { color: var(--accent); }
+        .bullets strong { font-weight: 600; color: var(--text-strong); }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; padding: 0; list-style: none; }
+        .chips li {
+            background: var(--chip-bg); border: 1px solid var(--outline); border-radius: 4px;
+            padding: 0.2rem 0.65rem; font-size: 0.78rem; font-weight: 300; letter-spacing: 0.03em;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .feature, .shot a { transition: none; }
+            .feature:hover, .shot a:hover { transform: none; }
+        }
+    </style>
+    <script>
+      (function () {
+        var r = document.documentElement, s = null;
+        try { s = localStorage.getItem("theme"); } catch (e) {}
+        var t = s || ((window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark");
+        r.setAttribute("data-theme", t);
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest(".theme-toggle");
+          if (!b) return;
+          var c = r.getAttribute("data-theme") === "light" ? "dark" : "light";
+          r.setAttribute("data-theme", c);
+          try { localStorage.setItem("theme", c); } catch (_) {}
+        });
+      })();
+    </script>
+</head>
+<body>
+    <button class="theme-toggle" type="button" aria-label="Toggle light and dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
+    </button>
+
+    <div class="wrap">
+        <a href="projects.html" class="back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Projects
+        </a>
+
+        <div class="head">
+            <span class="bracket"></span>
+            <h1>MIA</h1>
+            <p class="lede">Actuarial modelling software for life and short-term insurance. Models are written in a formula language and run on a compiled C# engine. Every result can be traced back to its inputs.</p>
+            <div class="meta-row">
+                <span class="tag">C# / .NET 10</span>
+                <span class="tag">Avalonia desktop</span>
+                <span class="tag">PostgreSQL</span>
+                <span class="tag">Python extensions</span>
+                <span class="tag">Django API</span>
+            </div>
+        </div>
+
+        <div class="frame-card">
+            <div class="frame-bar">
+                <span class="dot"></span> Product walkthrough
+                <span class="spacer"></span> Reserving, simulation, scenarios, reporting
+            </div>
+            <video src="media/mia-showcase.mp4" poster="images/mia-poster.jpg" controls muted playsinline preload="metadata" aria-label="Walkthrough of MIA running reserving, capital simulation, economic scenarios and a report export"></video>
+        </div>
+
+        <section class="block">
+            <span class="bracket"></span>
+            <h2>Overview</h2>
+            <div class="prose">
+                <p>MIA covers the work of an actuarial modelling team in one desktop application. <strong>Life projections, reserving, capital simulation, economic scenarios and IFRS 17</strong> all live in the same application.</p>
+                <p>Models are built from variables in a formula language called HML. The engine compiles them and runs policies in parallel batches. Runs are seeded and hashed. The same inputs give the same numbers on any machine.</p>
+            </div>
+
+            <div class="metrics">
+                <div class="metric"><div class="n">309M</div><div class="l">Formula evaluations per second</div></div>
+                <div class="metric"><div class="n">65 ms</div><div class="l">10,000 bootstrap reserve runs</div></div>
+                <div class="metric"><div class="n">2.7 s</div><div class="l">20,000 simulated loss years</div></div>
+                <div class="metric"><div class="n">2,800+</div><div class="l">Automated tests</div></div>
+            </div>
+        </section>
+
+        <section class="block">
+            <span class="bracket"></span>
+            <h2>Built-in methods</h2>
+            <div class="features">
+                <div class="feature">
+                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h12M9 3v18M15 3v12"/></svg></div>
+                    <h3>Reserving</h3>
+                    <p>Chain ladder, Bornhuetter-Ferguson, Cape Cod, expected loss ratio and average cost per claim. Link ratios can be excluded with a click. Tail factors are fitted by exponential decay or inverse power.</p>
+                </div>
+                <div class="feature">
+                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V14M10 20V8M14 20V5M18 20V11"/></svg></div>
+                    <h3>Reserve uncertainty</h3>
+                    <p>Mack standard errors by accident year. ODP bootstrap following England and Verrall. Reserve percentiles up to 99.5%.</p>
+                </div>
+                <div class="feature">
+                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+                    <h3>Capital simulation</h3>
+                    <p>Frequency and severity by line and peril. Poisson, binomial and negative binomial counts. Lognormal, gamma, Pareto, Weibull and empirical severities. Gaussian and Student t copulas. VaR, TVaR and Euler allocation.</p>
+                </div>
+                <div class="feature">
+                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg></div>
+                    <h3>Reinsurance</h3>
+                    <p>Quota share, surplus and excess of loss. Aggregate deductibles and limits. Reinstatements with reinstatement premiums. Gross and net results side by side.</p>
+                </div>
+                <div class="feature">
+                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 6-9 9-9s6 3 9 9"/><path d="M3 12c3-3 6-5 9-5s6 2 9 5"/></svg></div>
+                    <h3>Economic scenarios</h3>
+                    <p>Hull-White, Vasicek and CIR short rate models. Correlated risk factors. Martingale tests of deflators against the initial curve. Nelson-Siegel-Svensson and Smith-Wilson yield curves.</p>
+                </div>
+                <div class="feature">
+                    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+                    <h3>Life and IFRS 17</h3>
+                    <p>Gompertz and Makeham mortality laws, improvement scales and multiple decrements. Profit testing. IFRS 17 general measurement model, premium allocation approach, coverage units and risk adjustment.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="block">
+            <span class="bracket"></span>
+            <h2>Screens</h2>
+            <div class="shots">
+                <figure class="shot">
+                    <a href="images/mia-triangle.jpg" target="_blank" rel="noopener"><img src="images/mia-triangle.jpg" alt="Cumulative paid claims triangle with link ratios and selected development factors" loading="lazy" width="1760" height="940" /></a>
+                    <figcaption><strong>Claims triangle.</strong> Taylor and Ashe paid data with link ratios and selected factors.</figcaption>
+                </figure>
+                <figure class="shot">
+                    <a href="images/mia-reserves.jpg" target="_blank" rel="noopener"><img src="images/mia-reserves.jpg" alt="Ultimates by method with Mack standard errors and the ODP bootstrap reserve distribution" loading="lazy" width="1760" height="940" /></a>
+                    <figcaption><strong>Reserves.</strong> Ultimates by method, Mack standard errors and a 10,000 run bootstrap distribution.</figcaption>
+                </figure>
+                <figure class="shot">
+                    <a href="images/mia-simulation.jpg" target="_blank" rel="noopener"><img src="images/mia-simulation.jpg" alt="Frequency severity simulation by line with capital at 99.5 percent, gross and net of reinsurance" loading="lazy" width="1760" height="940" /></a>
+                    <figcaption><strong>Capital.</strong> Three lines and a hail peril over 20,000 years. Capital at 99.5%, gross and net.</figcaption>
+                </figure>
+                <figure class="shot">
+                    <a href="images/mia-esg.jpg" target="_blank" rel="noopener"><img src="images/mia-esg.jpg" alt="Hull-White short rate percentile fan chart and martingale test table" loading="lazy" width="1760" height="940" /></a>
+                    <figcaption><strong>Scenarios.</strong> Hull-White short rates over 30 years with a martingale test.</figcaption>
+                </figure>
+                <figure class="shot">
+                    <a href="images/mia-report.jpg" target="_blank" rel="noopener"><img src="images/mia-report.jpg" alt="Report template with run information, input and result hashes, and reserve tables ready for Excel export" loading="lazy" width="1760" height="940" /></a>
+                    <figcaption><strong>Reporting.</strong> A report template with run provenance, exported to Excel.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="block">
+            <span class="bracket"></span>
+            <h2>Reporting</h2>
+            <ul class="bullets">
+                <li><strong>Report templates</strong> are built from blocks. Each block is a table or chart drawn from run results.</li>
+                <li><strong>Excel exports</strong> include a provenance sheet. It lists the run, model version, assumption set, data snapshot and the input and result hashes.</li>
+                <li><strong>CSV and folder exports</strong> for downstream systems. Triangle pivots for any origin and development grain.</li>
+                <li><strong>Model documentation</strong> is generated from the model itself. Variables, formulas and descriptions stay in step with the code.</li>
+            </ul>
+        </section>
+
+        <section class="block">
+            <span class="bracket"></span>
+            <h2>Under the hood</h2>
+            <ul class="bullets">
+                <li><strong>HML formula language.</strong> Variables are typed as inputs, parameters, tables, curves, scenarios or time series. A dependency graph sets the order of calculation.</li>
+                <li><strong>Compiled engine.</strong> Formulas compile to .NET expression trees. Policies run in batches across all CPU cores.</li>
+                <li><strong>Reproducible runs.</strong> Random numbers come from a counter-based Philox generator. Results match across machines and thread counts. Inputs and outputs are hashed with RFC 8785 canonical JSON.</li>
+                <li><strong>Governance.</strong> PostgreSQL stores runs as immutable records. An append-only audit log is chained by hash. A Django REST API handles run requests.</li>
+                <li><strong>Python extensions.</strong> Python models run in a separate worker process. Data moves as Parquet. Examples include a lapse GLM and a mortality fit.</li>
+                <li><strong>Data sources.</strong> PostgreSQL, SQL Server, SQLite, Excel, CSV and Parquet.</li>
+            </ul>
+
+            <ul class="chips">
+                <li>C#</li>
+                <li>.NET 10</li>
+                <li>Avalonia</li>
+                <li>ScottPlot</li>
+                <li>MathNet.Numerics</li>
+                <li>PostgreSQL</li>
+                <li>Python</li>
+                <li>Django</li>
+                <li>pandas</li>
+                <li>scikit-learn</li>
+                <li>statsmodels</li>
+                <li>Parquet</li>
+                <li>xUnit</li>
+            </ul>
+        </section>
+    </div>
+</body>
+</html>
